@@ -1,3 +1,4 @@
 [submodule "mg/src/main/mg"]
 	path = mg/src/main/mg
-	url = https://github.com/MobileGL-Dev/MobileGlues
+	url = https://github.com/MobileGL-Dev/MobileGL
+	branch = main

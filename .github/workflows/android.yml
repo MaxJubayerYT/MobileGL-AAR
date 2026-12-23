@@ -10,7 +10,20 @@ jobs:
     steps:
     - uses: actions/checkout@v3
       with:
-        submodules: recursive
+        submodules: false
+
+    - name: Fetch MobileGL and its build dependencies
+      env:
+        GIT_LFS_SKIP_SMUDGE: "1"
+      run: |
+        git submodule update --init --depth 1 mg/src/main/mg
+        cd mg/src/main/mg
+        git submodule update --init --depth 1 \
+          3rdparty/glslang 3rdparty/SPIRV-Cross 3rdparty/SPIRV-Reflect \
+          3rdparty/VulkanMemoryAllocator 3rdparty/Vulkan-Headers \
+          3rdparty/Vulkan-Utility-Libraries 3rdparty/xxHash 3rdparty/asio include/ska
+        cd 3rdparty/glslang
+        python3 update_glslang_sources.py
     - name: set up JDK 21
       uses: actions/setup-java@v3
       with:
@@ -27,5 +40,5 @@ jobs:
     - name: Upload AAR
       uses: actions/upload-artifact@v4
       with:
-        name: mg-release
+        name: mobilegl-release
         path: mg/build/outputs/aar/mg-release.aar

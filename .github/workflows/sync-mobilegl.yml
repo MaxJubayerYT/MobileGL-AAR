@@ -1,0 +1,42 @@
+name: Sync MobileGL submodule
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-mobilegl
+
+env:
+  SUBMODULE_PATH: mg/src/main/mg
+  UPSTREAM_URL: https://github.com/MobileGL-Dev/MobileGL
+  UPSTREAM_BRANCH: main
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Update submodule to the latest commit
+        run: |
+          set -euo pipefail
+          latest=$(git ls-remote "$UPSTREAM_URL" "refs/heads/$UPSTREAM_BRANCH" | cut -f1)
+          if [ -z "$latest" ]; then
+            echo "Could not resolve $UPSTREAM_BRANCH of $UPSTREAM_URL" >&2
+            exit 1
+          fi
+          current=$(git ls-tree HEAD "$SUBMODULE_PATH" | awk '{print $3}')
+          if [ "$current" = "$latest" ]; then
+            echo "Already up to date at ${latest:0:7}"
+            exit 0
+          fi
+          git update-index --cacheinfo "160000,$latest,$SUBMODULE_PATH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(submodule): sync MobileGL to ${latest:0:7}"
+          git push origin "HEAD:$GITHUB_REF_NAME"
