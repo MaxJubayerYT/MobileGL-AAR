@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'ru.whbex.mobilegl_aar'
+    namespace 'com.maxjubayeryt.mobilegl_aar'
     compileSdk 36
 
     defaultConfig {
